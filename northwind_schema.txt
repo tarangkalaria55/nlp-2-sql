@@ -1,0 +1,37 @@
+=== OKF SCHEMA BLOCK: NORTHWIND_TRADERS_DB ===
+META:
+  Engine_Target: SQLite3 / ANSI SQL Standard
+------------------------------------------------
+TABLE: Categories
+  KEYS: [ CategoryID (PK) ]
+  COLUMNS:
+    - CategoryID: INTEGER (Unique primary identity identifier)
+    - CategoryName: TEXT (E.g. 'Beverages', 'Condiments'. ONLY contains category names)
+TABLE: Customers
+  KEYS: [ CustomerID (PK) ]
+  COLUMNS:
+    - CustomerID: TEXT (Unique alphanumeric identification key)
+    - CompanyName: TEXT
+    - Country: TEXT
+TABLE: Products
+  KEYS: [ ProductID (PK), CategoryID (FK -> Categories.CategoryID) ]
+  COLUMNS:
+    - ProductID: INTEGER
+    - ProductName: TEXT
+    - CategoryID: INTEGER (Foreign Key. Join Categories.CategoryID to fetch CategoryName)
+    - UnitPrice: REAL
+  CRITICAL_RULE: This table does NOT contain a 'CategoryName' column. You cannot select or filter by 'Products.CategoryName'.
+TABLE: Orders
+  KEYS: [ OrderID (PK), CustomerID (FK -> Customers.CustomerID) ]
+  COLUMNS:
+    - OrderID: INTEGER
+    - CustomerID: TEXT
+    - OrderDate: TEXT
+TABLE: OrderDetails
+  KEYS: [ OrderID (PK, FK -> Orders.OrderID), ProductID (PK, FK -> Products.ProductID) ]
+  COLUMNS:
+    - OrderID: INTEGER
+    - ProductID: INTEGER
+    - UnitPrice: REAL
+    - Quantity: INTEGER
+=== END OKF BLOCK ===
