@@ -1,26 +1,18 @@
 import logging
 from pathlib import Path
-from typing import TypedDict, List, Dict, Any, Literal
+from typing import Dict, Any, Literal
 
 import streamlit as st
 from openai import OpenAI
 from langgraph.graph import StateGraph, END
 
-from config import _WRITE_GUARD, _SQL_FENCE
-from db import execute_sqlite
+from app.config import _WRITE_GUARD, _SQL_FENCE
+from app.db import execute_sqlite
+from .state import AgentState
 
-OKF_NORTHWIND_SCHEMA = (Path(__file__).parent / "northwind_schema.txt").read_text(
-    encoding="utf-8"
-)
-
-
-class AgentState(TypedDict):
-    user_query: str
-    generated_sql: str
-    execution_error: str
-    retry_count: int
-    db_columns: List[str]
-    db_rows: List[Any]
+OKF_NORTHWIND_SCHEMA = (
+    Path(__file__).parent.parent.parent / "northwind_schema.txt"
+).read_text(encoding="utf-8")
 
 
 class LangGraphNorthwindEngine:

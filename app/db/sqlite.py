@@ -1,7 +1,7 @@
 import sqlite3
 from typing import Any
 
-from config import SQLITE_DB
+from app.config import SQLITE_DB
 
 
 def init_northwind_db():

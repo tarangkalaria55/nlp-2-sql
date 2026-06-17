@@ -1,8 +1,8 @@
 import psycopg2
 import streamlit as st
-from sentence_transformers import SentenceTransformer
 
-from config import PG_URI, MODELS_DIR
+from app.config import PG_URI
+from .embeddings import load_embedding_model
 
 
 def init_postgres_cache_table():
@@ -19,7 +19,6 @@ def init_postgres_cache_table():
                 created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
             );
         """)
-        # HNSW index for cosine similarity search at scale
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_cache_embedding ON llm_semantic_cache USING hnsw (prompt_embedding vector_cosine_ops);"
         )
@@ -37,21 +36,16 @@ def init_postgres_cache_table():
         )
 
 
-@st.cache_resource(show_spinner="Loading embedding model...")
-def _load_embedding_model():
-    return SentenceTransformer("all-MiniLM-L6-v2", cache_folder=MODELS_DIR)
-
-
 class PostgresSemanticCache:
     def __init__(self):
         try:
-            self.embedding_model = _load_embedding_model()
+            self.embedding_model = load_embedding_model()
             self.enabled = True
         except Exception as e:
             self.enabled = False
             st.error(f"Error loading local SentenceTransformer model: {e}")
 
-    def check_cache(self, user_prompt: str, threshold=0.88) -> str | None:
+    def check_cache(self, user_prompt: str, threshold=0.97) -> str | None:
         """Returns a cached SQL response if a semantically similar prompt exists."""
         if not self.enabled:
             return None
@@ -76,8 +70,8 @@ class PostgresSemanticCache:
                     f"🎯 Cache Hit! Match Similarity Score: {match[1]:.2%}", icon="🔥"
                 )
                 return match[0]
-        except Exception:
-            pass
+        except Exception as e:
+            raise RuntimeError(f"pgvector cache check error: {e}") from e
         return None
 
     def write_cache(self, user_prompt: str, sql_response: str):
@@ -95,5 +89,5 @@ class PostgresSemanticCache:
             cursor.close()
             conn.close()
             st.toast("💾 Query written to vector cache successfully.", icon="📁")
-        except Exception:
-            pass
+        except Exception as e:
+            raise RuntimeError(f"pgvector cache write error: {e}") from e
